@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 光圈 + 斜切的「无痕」轨迹 -->
+    <path
+        android:fillColor="#7C9CFF"
+        android:pathData="M54,30 a24,24 0 1,0 0.001,0 z M54,38 a16,16 0 1,1 -0.001,0 z" />
+    <path
+        android:fillColor="#E8EEFF"
+        android:pathData="M30,72 C42,60 66,60 78,72 L74,78 C64,68 44,68 34,78 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M62,34 l10,10 -4,4 -10,-10 z" />
+</vector>
