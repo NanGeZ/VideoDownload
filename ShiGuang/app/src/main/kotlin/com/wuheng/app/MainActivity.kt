@@ -38,7 +38,9 @@ class MainActivity : ComponentActivity() {
         private val URL_PAT: Pattern =
             Pattern.compile("https?://[\\w.-]+(?:\\.[\\w.-]+)+[^\\s\\u4e00-\\u9fff\"'<>）】」]*")
 
-        fun extractFirstUrl(text: String): String? =
-            URL_PAT.matcher(text).find()?.group()?.trimEnd('.', ',', '，', '。', '）', ')')
+        fun extractFirstUrl(text: String): String? {
+            val m = URL_PAT.matcher(text)
+            return if (m.find()) m.group().trimEnd('.', ',', '，', '。', '）', ')') else null
+        }
     }
 }

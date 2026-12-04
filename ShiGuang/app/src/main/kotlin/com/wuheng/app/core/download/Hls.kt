@@ -192,14 +192,15 @@ object HlsEngine {
 
     private fun parseSegments(text: String, base: URI): List<Pair<String, Long>> {
         val out = ArrayList<Pair<String, Long>>()
-        var pendingDur = 0.0
+        var pendingMs = 0L
         for (raw in text.lines()) {
             val line = raw.trim()
             if (line.startsWith("#EXTINF")) {
-                pendingDur = line.substringAfter(':').substringBefore(',').toDoubleOrNull() ?: 0.0
+                val sec = line.substringAfter(':').substringBefore(',').toDoubleOrNull() ?: 0.0
+                pendingMs = (sec * 1000).toLong()
             } else if (line.isNotEmpty() && !line.startsWith("#")) {
-                out.add(resolve(base, line) to pendingDur)
-                pendingDur = 0.0
+                out.add(resolve(base, line) to pendingMs)
+                pendingMs = 0L
             }
         }
         return out

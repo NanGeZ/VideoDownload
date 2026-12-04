@@ -38,8 +38,9 @@ object MediaSaver {
 
         fun abort() {
             runCatching { os.close() }
-            if (uri != null) {
-                runCatching { appResolver.delete(uri, null, null) }
+            val u = uri
+            if (u != null) {
+                runCatching { appResolver.delete(u, null, null) }
             } else {
                 runCatching { localFile.delete() }
             }
