@@ -9,6 +9,7 @@ plugins {
 android {
     namespace = "com.wuheng.app"
     compileSdk = 36
+    buildToolsVersion = "36.0.0"
 
     defaultConfig {
         applicationId = "com.wuheng.app"
