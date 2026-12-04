@@ -44,8 +44,6 @@ data class Fail(
     val reason: String? = null,
 )
 
-enum class EngineKindHint { AUTO }
-
 data class Quality(
     val id: String,        // 引擎内部格式 id
     val label: String,     // "1080p" "720p"
