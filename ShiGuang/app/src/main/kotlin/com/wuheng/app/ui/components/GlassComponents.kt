@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -139,7 +140,7 @@ fun GlassTabBar(
             .border(1.dp, GlassStroke, shape),
     ) {
         val itemWidth = maxWidth
-        val itemWidthPx = (itemWidth.value / itemCount).dp.toPx()
+        val itemWidthPx = with(LocalDensity.current) { (itemWidth.value / itemCount).dp.toPx() }
         val itemCellWidth = (itemWidth.value / itemCount).dp
 
         // 选中高亮块：animateFloatAsState 驱动平滑滑动
@@ -354,9 +355,9 @@ fun SecondaryButton(
             .pressScale(interactionSource)
             .clip(shape)
             .background(bg)
-            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+            .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
-        contentPadding = PaddingValues(horizontal = 14.dp),
     ) {
         Text(
             text = text,

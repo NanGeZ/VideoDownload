@@ -46,9 +46,9 @@ object MediaSaver {
         }
 
         private fun clearPending() {
-            if (uri == null) return
+            val u = uri ?: return
             val v = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
-            runCatching { appResolver.update(uri, v, null, null) }
+            runCatching { appResolver.update(u, v, null, null) }
         }
     }
 
@@ -81,11 +81,12 @@ object MediaSaver {
 
     private fun beginMediaStore(name: String, ext: String, kind: MediaKind): Sink {
         val isVideo = kind == MediaKind.VIDEO || kind == MediaKind.LIVE
-        val (collection, relDir) = if (isVideo) {
-            MediaStore.Video.EXTERNAL_CONTENT_URI to "Movies/ShiGuang"
+        val collection: Uri = if (isVideo) {
+            MediaStore.Video.Media.EXTERNAL_CONTENT_URI
         } else {
-            MediaStore.Downloads.EXTERNAL_CONTENT_URI to "Download/ShiGuang"
+            MediaStore.Downloads.EXTERNAL_CONTENT_URI
         }
+        val relDir = if (isVideo) "Movies/ShiGuang" else "Download/ShiGuang"
         val unique = uniqueDisplayName(collection, name)
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, unique)
