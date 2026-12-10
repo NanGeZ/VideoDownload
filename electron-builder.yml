@@ -1,0 +1,60 @@
+appId: com.miaomuyun.maplerp
+productName: MapleERP
+copyright: Copyright © 2026 苗木云
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+
+directories:
+  buildResources: build
+  output: release
+
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - build/icon.png
+  - package.json
+  - "!**/*.map"
+  - "!**/node_modules/better-sqlite3/src/**"
+  - "!**/node_modules/better-sqlite3/deps/**"
+  - "!**/node_modules/better-sqlite3/build/Release/*.node.host"
+  - "!**/node_modules/*/{CHANGELOG.md,README.md,readme.md,README,readme}"
+  - "!**/node_modules/.bin/**"
+
+asar: true
+asarUnpack:
+  - "**/node_modules/better-sqlite3/**"
+
+# win32 原生模块（better-sqlite3）由 scripts/prepare-win-sqlite.mjs 预置预编译产物，
+# 不再触发交叉编译重构建（Linux 环境无法为 Windows 交叉编译 MSVC 原生模块）
+npmRebuild: false
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  icon: build/icon.ico
+  artifactName: MapleERP-Setup-${version}.${ext}
+  # portable 版由 portable 配置命名
+
+publish: null
+
+portable:
+  artifactName: MapleERP-Portable-${version}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  allowElevation: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: 苗木云 ERP
+  runAfterFinish: true
+  # 关键：卸载时保留用户数据（%APPDATA%/MapleERP 下的数据库与图片）
+  deleteAppDataOnUninstall: false
+  uninstallDisplayName: 苗木云 ERP
+  license: null
+
+# 数据库与图片存放于 %APPDATA%/MapleERP（app.setPath('userData')），
+# 与安装目录完全独立，升级安装、卸载均不会删除业务数据。
