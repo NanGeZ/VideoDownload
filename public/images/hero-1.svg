@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 760" width="1600" height="760">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#F3EDE0"/>
+      <stop offset="0.45" stop-color="#E7E0CE"/>
+      <stop offset="1" stop-color="#D9CDB4"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.78" cy="0.18" r="0.42">
+      <stop offset="0" stop-color="#F9F4E7" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#F9F4E7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B23A2E"/>
+      <stop offset="1" stop-color="#8E2C22"/>
+    </linearGradient>
+    <linearGradient id="leafB" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C8553D"/>
+      <stop offset="1" stop-color="#B23A2E"/>
+    </linearGradient>
+    <linearGradient id="leafC" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3E6B4A"/>
+      <stop offset="1" stop-color="#2C4F36"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="760" fill="url(#sky)"/>
+  <rect width="1600" height="760" fill="url(#sun)"/>
+
+  <!-- 远景枝条 -->
+  <g stroke="#1F3D2B" stroke-opacity="0.18" stroke-width="5" fill="none" stroke-linecap="round">
+    <path d="M1180 -20 C 1120 120 1080 220 980 330 C 920 396 880 470 870 560"/>
+    <path d="M1080 150 C 1160 200 1240 210 1330 190"/>
+    <path d="M1000 300 C 1080 340 1140 380 1180 450"/>
+    <path d="M320 780 C 360 640 380 540 370 420 C 362 330 330 250 270 180"/>
+    <path d="M360 480 C 430 440 480 390 510 320"/>
+  </g>
+
+  <!-- 枫叶群 -->
+  <g>
+    <g transform="translate(1050 210) rotate(18) scale(1.45)">
+      <path d="M100 10 L114 52 L152 36 L140 74 L182 72 L150 102 L178 138 L132 124 L128 168 L100 140 L72 168 L68 124 L22 138 L50 102 L18 72 L60 74 L48 36 L86 52 Z" fill="url(#leafA)" stroke="#7E241B" stroke-width="2" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(1290 330) rotate(-14) scale(1.1)">
+      <path d="M100 10 L114 52 L152 36 L140 74 L182 72 L150 102 L178 138 L132 124 L128 168 L100 140 L72 168 L68 124 L22 138 L50 102 L18 72 L60 74 L48 36 L86 52 Z" fill="url(#leafB)" stroke="#8E2C22" stroke-width="2" stroke-linejoin="round" fill-opacity="0.92"/>
+    </g>
+    <g transform="translate(880 420) rotate(32) scale(0.95)">
+      <path d="M100 10 L114 52 L152 36 L140 74 L182 72 L150 102 L178 138 L132 124 L128 168 L100 140 L72 168 L68 124 L22 138 L50 102 L18 72 L60 74 L48 36 L86 52 Z" fill="url(#leafC)" stroke="#2C4F36" stroke-width="2" stroke-linejoin="round" fill-opacity="0.85"/>
+    </g>
+    <g transform="translate(430 300) rotate(-24) scale(1.25)">
+      <path d="M100 10 L114 52 L152 36 L140 74 L182 72 L150 102 L178 138 L132 124 L128 168 L100 140 L72 168 L68 124 L22 138 L50 102 L18 72 L60 74 L48 36 L86 52 Z" fill="url(#leafA)" stroke="#7E241B" stroke-width="2" stroke-linejoin="round" fill-opacity="0.9"/>
+    </g>
+    <g transform="translate(200 90) rotate(12) scale(0.85)">
+      <path d="M100 10 L114 52 L152 36 L140 74 L182 72 L150 102 L178 138 L132 124 L128 168 L100 140 L72 168 L68 124 L22 138 L50 102 L18 72 L60 74 L48 36 L86 52 Z" fill="url(#leafB)" stroke="#8E2C22" stroke-width="2" stroke-linejoin="round" fill-opacity="0.75"/>
+    </g>
+    <g transform="translate(620 540) rotate(-8) scale(0.7)">
+      <path d="M100 10 L114 52 L152 36 L140 74 L182 72 L150 102 L178 138 L132 124 L128 168 L100 140 L72 168 L68 124 L22 138 L50 102 L18 72 L60 74 L48 36 L86 52 Z" fill="url(#leafC)" fill-opacity="0.7" stroke="#2C4F36" stroke-width="2" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(1420 80) rotate(28) scale(0.75)">
+      <path d="M100 10 L114 52 L152 36 L140 74 L182 72 L150 102 L178 138 L132 124 L128 168 L100 140 L72 168 L68 124 L22 138 L50 102 L18 72 L60 74 L48 36 L86 52 Z" fill="url(#leafA)" fill-opacity="0.65" stroke="#7E241B" stroke-width="2" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(760 120) rotate(-32) scale(0.55)">
+      <path d="M100 10 L114 52 L152 36 L140 74 L182 72 L150 102 L178 138 L132 124 L128 168 L100 140 L72 168 L68 124 L22 138 L50 102 L18 72 L60 74 L48 36 L86 52 Z" fill="url(#leafB)" fill-opacity="0.55" stroke="#8E2C22" stroke-width="2" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <!-- 底部装饰线 -->
+  <g stroke="#1F3D2B" stroke-opacity="0.14" stroke-width="1.5">
+    <line x1="0" y1="720" x2="1600" y2="720"/>
+    <line x1="0" y1="732" x2="1600" y2="732"/>
+  </g>
+</svg>

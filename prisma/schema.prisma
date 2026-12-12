@@ -1,0 +1,663 @@
+// =============================================================
+// 枫友圈 · 数据库模型（Prisma）
+//
+// 可移植性约定（重要假设，详见 docs/重要假设记录.md）：
+//  - 本地开发使用 SQLite（provider = "sqlite"），生产切换 PostgreSQL
+//    只需修改下方 provider 一行并更新 DATABASE_URL。
+//  - 为保证双库兼容，不使用 Prisma enum 与 Json 类型：
+//    状态类字段使用 String + 约定值（见各字段注释），结构化内容使用
+//    String 存储 JSON 文本（由应用层解析）。
+//  - 所有分类/板块/商品分类均为数据表驱动，代码中不写死业务分类。
+// =============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ========================= 用户与权限 =========================
+
+model User {
+  id             Int       @id @default(autoincrement())
+  phone          String?   @unique
+  email          String?   @unique
+  passwordHash   String
+  nickname       String
+  avatarUrl      String?
+  bio            String?
+  // 角色：SUPER_ADMIN / CONTENT_ADMIN / COMMUNITY_ADMIN / SHOP_ADMIN / USER
+  role           String    @default("USER")
+  // 用户等级（1-10），与积分联动
+  level          Int       @default(1)
+  points         Int       @default(0)
+  // 状态：ACTIVE / BANNED / DEACTIVATED
+  status         String    @default("ACTIVE")
+  postsCount     Int       @default(0)
+  followersCount Int       @default(0)
+  followingCount Int       @default(0)
+  lastLoginAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  sessions      Session[]
+  posts         Post[]
+  comments      Comment[]
+  articles      Article[]
+  favorites     Favorite[]
+  likes         Like[]
+  followsFrom   Follow[]         @relation("Follower")
+  followsTo     Follow[]         @relation("Following")
+  notifications Notification[]
+  reports       Report[]
+  corrections   SpeciesCorrection[]
+  plantRecords  PlantRecord[]
+  cartItems     CartItem[]
+  orders        Order[]
+  media         MediaAsset[]
+  logs          OperationLog[]
+  events        Event[]
+
+  @@index([role])
+  @@index([status])
+}
+
+model Session {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userAgent String?
+  ip        String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ========================= 分类 / 标签（全部后台可配置） =========================
+
+model Category {
+  id          Int      @id @default(autoincrement())
+  // 分类归属模块：wiki / forum / guide / shop / article（可扩展）
+  type        String
+  name        String
+  slug        String
+  description String?
+  coverUrl    String?
+  icon        String?
+  parentId    Int?
+  parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children    Category[] @relation("CategoryTree")
+  sortOrder   Int      @default(0)
+  // 状态：ACTIVE / HIDDEN
+  status      String   @default("ACTIVE")
+  seoTitle    String?
+  seoDescription String?
+  createdAt   DateTime @default(now())
+
+  posts    Post[]
+  articles Article[]
+  products Product[]
+
+  @@unique([type, slug])
+  @@index([type, status, sortOrder])
+}
+
+model Tag {
+  id         Int       @id @default(autoincrement())
+  name       String    @unique
+  slug       String    @unique
+  usageCount Int       @default(0)
+  createdAt  DateTime  @default(now())
+  taggings   Tagging[]
+}
+
+model Tagging {
+  id         Int      @id @default(autoincrement())
+  tagId      Int
+  tag        Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  // 关联对象：species / article / post / product
+  targetType String
+  targetId   Int
+
+  @@unique([tagId, targetType, targetId])
+  @@index([targetType, targetId])
+}
+
+// ========================= 枫树百科（品种数据库） =========================
+
+model Species {
+  id           Int      @id @default(autoincrement())
+  slug         String   @unique
+  nameZh       String
+  nameEn       String?
+  alias        String?
+  scientificName String?
+  family       String?
+  genus        String?
+  origin       String?
+  intro        String?
+  // 形态特征
+  leafTrait    String?
+  springColor  String?
+  summerColor  String?
+  autumnColor  String?
+  branchTrait  String?
+  growthHabit  String?
+  plantShape   String?
+  // 栽培参数
+  suitableEnv  String?
+  hardiness    String?
+  lightNeed    String?
+  growthRate   String?
+  careDifficulty String?
+  propagation  String?
+  tissueCulture String?
+  faq          String? // JSON 文本：[{q, a}]
+  // 资料可信度：VERIFIED（已核实） / PENDING（待核实） / CORRECTING（纠错中）
+  verificationStatus String @default("PENDING")
+  sourceNote   String?
+  coverUrl     String?
+  views        Int      @default(0)
+  favoritesCount Int    @default(0)
+  isRecommended Boolean @default(false)
+  sortOrder    Int      @default(0)
+  // 状态：PUBLISHED / DRAFT
+  status       String   @default("PUBLISHED")
+  // SEO
+  seoTitle     String?
+  seoDescription String?
+  seoKeywords  String?
+  canonical    String?
+  robots       String?
+  ogTitle      String?
+  ogDescription String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  images      SpeciesImage[]
+  corrections SpeciesCorrection[]
+  products    Product[]
+  posts       Post[]
+  plantRecords PlantRecord[]
+
+  @@index([status, isRecommended, sortOrder])
+  @@index([nameZh])
+}
+
+model SpeciesImage {
+  id        Int     @id @default(autoincrement())
+  speciesId Int
+  species   Species @relation(fields: [speciesId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String?
+  caption   String?
+  isCover   Boolean @default(false)
+  sortOrder Int     @default(0)
+}
+
+model SpeciesCorrection {
+  id        Int      @id @default(autoincrement())
+  speciesId Int
+  species   Species  @relation(fields: [speciesId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content   String
+  // 状态：PENDING / ACCEPTED / REJECTED
+  status    String   @default("PENDING")
+  adminNote String?
+  createdAt DateTime @default(now())
+  handledAt DateTime?
+
+  @@index([speciesId, status])
+}
+
+// ========================= 种植养护文章 =========================
+
+model Article {
+  id           Int       @id @default(autoincrement())
+  slug         String    @unique
+  title        String
+  summary      String?
+  coverUrl     String?
+  content      String // Markdown 正文
+  categoryId   Int?
+  category     Category? @relation(fields: [categoryId], references: [id])
+  authorId     Int?
+  author       User?     @relation(fields: [authorId], references: [id])
+  // 状态：DRAFT / PENDING / PUBLISHED（AI 生成内容必须经人工审核后方可 PUBLISHED）
+  status       String    @default("DRAFT")
+  // 内容来源：OFFICIAL（官方编辑） / USER（用户投稿） / AI_ASSISTED（AI 辅助+人工审核）
+  contentType  String    @default("OFFICIAL")
+  isFeatured   Boolean   @default(false)
+  views        Int       @default(0)
+  favoritesCount Int     @default(0)
+  readingMinutes Int     @default(3)
+  publishedAt  DateTime?
+  reviewedById Int?
+  reviewedAt   DateTime?
+  seoTitle     String?
+  seoDescription String?
+  seoKeywords  String?
+  canonical    String?
+  robots       String?
+  ogTitle      String?
+  ogDescription String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([categoryId, status])
+}
+
+// ========================= 社区（论坛） =========================
+
+model Post {
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId  Int?
+  category    Category? @relation(fields: [categoryId], references: [id])
+  title       String
+  content     String // Markdown 正文
+  // 帖子类型：DISCUSSION / IDENTIFY / QA / SHOWCASE / DIARY / TRADE
+  type        String    @default("DISCUSSION")
+  // 状态：VISIBLE / PENDING / HIDDEN / DELETED
+  status      String    @default("VISIBLE")
+  isFeatured  Boolean   @default(false)
+  isEssence   Boolean   @default(false)
+  views       Int       @default(0)
+  likesCount  Int       @default(0)
+  commentsCount Int     @default(0)
+  favoritesCount Int    @default(0)
+  // 问答帖采纳的最佳回答（Comment.id，跨表标量，无外键约束）
+  acceptedAnswerId Int?
+  speciesId   Int?
+  species     Species?  @relation(fields: [speciesId], references: [id])
+  productId   Int?
+  videoUrl    String?
+  lastActivityAt DateTime @default(now())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  images PostImage[]
+
+  @@index([status, type, lastActivityAt])
+  @@index([categoryId, status])
+  @@index([userId, status])
+}
+
+model PostImage {
+  id        Int    @id @default(autoincrement())
+  postId    Int
+  post      Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String?
+  sortOrder Int    @default(0)
+}
+
+// 评论：帖子 / 文章 / 商品 通用（多态关联，targetType + targetId）
+model Comment {
+  id         Int       @id @default(autoincrement())
+  // 关联对象：post / article / product
+  targetType String
+  targetId   Int
+  userId     Int
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parentId   Int?
+  parent     Comment?  @relation("CommentReplies", fields: [parentId], references: [id])
+  replies    Comment[] @relation("CommentReplies")
+  content    String
+  likesCount Int       @default(0)
+  // 状态：VISIBLE / HIDDEN / DELETED
+  status     String    @default("VISIBLE")
+  isAccepted Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([targetType, targetId, status])
+  @@index([userId])
+}
+
+// ========================= 互动（点赞 / 收藏 / 关注 / 举报 / 通知） =========================
+
+model Like {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetType String // species / post / comment / article / product
+  targetId   Int
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, targetType, targetId])
+  @@index([targetType, targetId])
+}
+
+model Favorite {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetType String // species / post / article / product
+  targetId   Int
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, targetType, targetId])
+  @@index([targetType, targetId])
+}
+
+model Follow {
+  id          Int      @id @default(autoincrement())
+  followerId  Int
+  follower    User     @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
+  followingId Int
+  following   User     @relation("Following", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@unique([followerId, followingId])
+  @@index([followingId])
+}
+
+model Report {
+  id          Int       @id @default(autoincrement())
+  targetType  String // post / comment / product / species
+  targetId    Int
+  reporterId  Int
+  reporter    User      @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  reason      String
+  detail      String?
+  // 状态：PENDING / RESOLVED / DISMISSED
+  status      String    @default("PENDING")
+  handledById Int?
+  handleNote  String?
+  createdAt   DateTime  @default(now())
+  handledAt   DateTime?
+
+  @@index([status, createdAt])
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // 类型：REPLY / LIKE / FOLLOW / SYSTEM / ACCEPTED / CORRECTION
+  type      String
+  title     String
+  content   String?
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead, createdAt])
+}
+
+// ========================= 枫树成长日记（植物档案） =========================
+
+model PlantRecord {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  speciesId Int?
+  species   Species?  @relation(fields: [speciesId], references: [id])
+  variety   String?
+  plantedAt DateTime?
+  location  String?
+  coverUrl  String?
+  notes     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  logs PlantLog[]
+
+  @@index([userId])
+}
+
+model PlantLog {
+  id         Int          @id @default(autoincrement())
+  recordId   Int
+  record     PlantRecord  @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  // 类型：WATER / FERTILIZE / PRUNE / PHOTO / REPOT / PEST / NOTE
+  type       String       @default("NOTE")
+  content    String
+  imageUrls  String? // JSON 数组文本
+  loggedAt   DateTime     @default(now())
+  createdAt  DateTime     @default(now())
+
+  @@index([recordId, loggedAt])
+}
+
+// ========================= 植物商城 =========================
+
+model Product {
+  id           Int       @id @default(autoincrement())
+  slug         String    @unique
+  name         String
+  subtitle     String?
+  categoryId   Int?
+  category     Category? @relation(fields: [categoryId], references: [id])
+  speciesId    Int?
+  species      Species?  @relation(fields: [speciesId], references: [id])
+  description  String? // Markdown
+  coverUrl     String?
+  videoUrl     String?
+  priceFrom    Float?
+  originalPriceFrom Float?
+  // 状态：DRAFT / ON_SALE / OFF_SALE
+  status       String    @default("DRAFT")
+  isRecommended Boolean  @default(false)
+  salesCount   Int       @default(0)
+  views        Int       @default(0)
+  shippingNote String?
+  afterSaleNote String?
+  plantingAdvice String?
+  skuLabel     String    @default("规格")
+  seoTitle     String?
+  seoDescription String?
+  seoKeywords  String?
+  canonical    String?
+  robots       String?
+  ogTitle      String?
+  ogDescription String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  skus      ProductSku[]
+  images    ProductImage[]
+  orderItems OrderItem[]
+
+  @@index([status, isRecommended])
+  @@index([categoryId, status])
+}
+
+model ProductSku {
+  id            Int      @id @default(autoincrement())
+  productId     Int
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name          String // 如：小苗 / 中苗 / 大苗
+  spec          String? // 规格描述，如“苗高 20-30cm”
+  price         Float
+  originalPrice Float?
+  stock         Int      @default(0)
+  salesCount    Int      @default(0)
+  sortOrder     Int      @default(0)
+  // 状态：ACTIVE / HIDDEN
+  status        String   @default("ACTIVE")
+
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@index([productId, status])
+}
+
+model ProductImage {
+  id        Int     @id @default(autoincrement())
+  productId Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String?
+  sortOrder Int     @default(0)
+}
+
+// ========================= 购物车 / 订单（第一阶段轻交易，第二阶段可接支付） =========================
+
+model CartItem {
+  id        Int         @id @default(autoincrement())
+  userId    Int
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skuId     Int
+  sku       ProductSku  @relation(fields: [skuId], references: [id], onDelete: Cascade)
+  quantity  Int         @default(1)
+  createdAt DateTime    @default(now())
+
+  @@unique([userId, skuId])
+}
+
+model Order {
+  id           Int       @id @default(autoincrement())
+  orderNo      String    @unique
+  userId       Int
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // 状态：PENDING / CONFIRMED / SHIPPED / COMPLETED / CANCELLED / AFTER_SALE
+  status       String    @default("PENDING")
+  // 支付状态：UNPAID / PAID（第二阶段接入支付后启用）
+  paymentStatus String   @default("UNPAID")
+  totalAmount  Float
+  contactName  String
+  phone        String
+  address      String?
+  remark       String?
+  // 来源渠道：WEB / DOUYIN / OTHER（推广来源归因）
+  source       String    @default("WEB")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  items OrderItem[]
+
+  @@index([userId, status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id          Int      @id @default(autoincrement())
+  orderId     Int
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   Int
+  product     Product  @relation(fields: [productId], references: [id])
+  skuId       Int
+  sku         ProductSku @relation(fields: [skuId], references: [id])
+  productName String
+  skuName     String
+  coverUrl    String?
+  price       Float
+  quantity    Int
+  subtotal    Float
+}
+
+// ========================= 页面 / 运营位 / 配置 =========================
+
+model Page {
+  id          Int       @id @default(autoincrement())
+  slug        String    @unique // about / nursery / technology / contact / privacy / terms ...
+  title       String
+  summary     String?
+  coverUrl    String?
+  content     String // Markdown
+  // 模板：default / about / contact
+  template    String    @default("default")
+  status      String    @default("PUBLISHED")
+  seoTitle    String?
+  seoDescription String?
+  seoKeywords String?
+  canonical   String?
+  robots      String?
+  ogTitle     String?
+  ogDescription String?
+  updatedAt   DateTime  @updatedAt
+  createdAt   DateTime  @default(now())
+}
+
+model Banner {
+  id        Int      @id @default(autoincrement())
+  position  String   @default("HOME_HERO") // HOME_HERO / SHOP_TOP / COMMUNITY_TOP
+  title     String
+  subtitle  String?
+  imageUrl  String
+  linkUrl   String?
+  sortOrder Int      @default(0)
+  status    String   @default("ACTIVE")
+  createdAt DateTime @default(now())
+
+  @@index([position, status, sortOrder])
+}
+
+model HomeModule {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique // hero / hot_species / wiki / care / community / identify / products / nursery / live / seo
+  title     String
+  enabled   Boolean  @default(true)
+  sortOrder Int      @default(0)
+  config    String? // JSON 文本，模块级配置（数量、排序规则等）
+  updatedAt DateTime @updatedAt
+}
+
+model SiteSetting {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  value     String? // JSON 文本或纯字符串
+  group     String   @default("general") // general / seo / live / contact / security / verify
+  updatedAt DateTime @updatedAt
+}
+
+model MediaAsset {
+  id         Int      @id @default(autoincrement())
+  url        String
+  filename   String
+  mimeType   String
+  size       Int
+  alt        String?
+  uploaderId Int?
+  uploader   User?    @relation(fields: [uploaderId], references: [id])
+  targetType String?
+  targetId   Int?
+  createdAt  DateTime @default(now())
+
+  @@index([targetType, targetId])
+}
+
+// ========================= 数据分析 / 操作日志 =========================
+
+model Event {
+  id         Int      @id @default(autoincrement())
+  // 类型：PAGE_VIEW / REGISTER / PRODUCT_CLICK / CONSULT / ORDER_CREATE / LIVE_CLICK / SEARCH
+  type       String
+  userId     Int?
+  user       User?    @relation(fields: [userId], references: [id])
+  targetType String?
+  targetId   Int?
+  path       String?
+  // 推广来源（utm 参数记录）
+  source     String?
+  referer    String?
+  createdAt  DateTime @default(now())
+
+  @@index([type, createdAt])
+  @@index([path, createdAt])
+}
+
+model OperationLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  targetType String?
+  targetId  Int?
+  detail    String?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}

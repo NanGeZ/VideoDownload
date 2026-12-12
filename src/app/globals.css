@@ -1,0 +1,215 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-cream text-ink font-body;
+    background-image:
+      radial-gradient(circle at 12% -10%, rgba(62, 107, 74, 0.06), transparent 42%),
+      radial-gradient(circle at 95% 8%, rgba(201, 162, 75, 0.05), transparent 38%);
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, h4, h5 {
+    @apply font-display text-forest;
+  }
+
+  ::selection {
+    background: rgba(178, 58, 46, 0.16);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgba(178, 58, 46, 0.55);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(31, 61, 43, 0.22);
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer components {
+  .container-site {
+    @apply mx-auto w-full max-w-site px-5 sm:px-6 lg:px-10;
+  }
+
+  /* 英文小标 —— 杂志式栏目标识 */
+  .label-en {
+    @apply font-body text-[11px] font-medium uppercase tracking-label text-maple;
+  }
+
+  .section-kicker {
+    @apply flex items-center gap-3;
+  }
+  .section-kicker::after {
+    content: '';
+    @apply h-px flex-1 bg-warm-line;
+  }
+
+  .card {
+    @apply rounded-lg border border-warm-line/70 bg-cream-paper shadow-card transition-shadow duration-300;
+  }
+  .card-hover {
+    @apply hover:-translate-y-0.5 hover:shadow-lift;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-forest text-cream hover:bg-forest-deep;
+  }
+  .btn-maple {
+    @apply btn bg-maple text-white hover:bg-maple-bright;
+  }
+  .btn-ghost {
+    @apply btn border border-forest/25 bg-transparent text-forest hover:border-forest/50 hover:bg-forest/5;
+  }
+  .btn-light {
+    @apply btn border border-cream/40 bg-cream/10 text-cream hover:bg-cream/20;
+  }
+  .btn-sm {
+    @apply px-4 py-1.5 text-xs;
+  }
+
+  .input {
+    @apply w-full rounded-md border border-warm-line bg-cream-paper px-4 py-2.5 text-sm text-ink placeholder:text-ink-faint focus:border-forest/50 focus:outline-none;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-warm-line bg-cream-paper px-3 py-1 text-xs text-ink-soft transition-colors hover:border-forest/40 hover:text-forest;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium;
+  }
+  .badge-maple {
+    @apply badge bg-maple-blush text-maple;
+  }
+  .badge-forest {
+    @apply badge bg-forest-mist text-forest;
+  }
+  .badge-gold {
+    @apply badge bg-gold/15 text-[#8A6D25];
+  }
+  .badge-warn {
+    @apply badge bg-[#F6EEDC] text-[#8A6D25] ring-1 ring-gold/30;
+  }
+  .badge-neutral {
+    @apply badge bg-warm/70 text-ink-soft;
+  }
+
+  /* 下划线生长动效（链接） */
+  .link-grow {
+    @apply relative inline-block text-ink transition-colors hover:text-maple;
+  }
+  .link-grow::after {
+    content: '';
+    @apply absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-maple transition-transform duration-300;
+  }
+  .link-grow:hover::after {
+    @apply scale-x-100;
+  }
+
+  /* 页码 */
+  .page-btn {
+    @apply inline-flex h-9 min-w-9 items-center justify-center rounded-full border border-warm-line px-3 text-sm text-ink-soft transition-colors hover:border-forest/40 hover:text-forest;
+  }
+  .page-btn-active {
+    @apply border-forest bg-forest text-cream hover:bg-forest-deep hover:text-cream;
+  }
+
+  /* ================= Markdown 正文排版（高级园艺杂志风格） ================= */
+  .md-body {
+    @apply text-[15px] leading-[1.95] text-ink;
+  }
+  .md-body > * + * {
+    margin-top: 1.15em;
+  }
+  .md-body h2 {
+    @apply mt-10 border-t border-warm-line pt-6 text-2xl leading-snug text-forest;
+  }
+  .md-body h3 {
+    @apply mt-8 text-xl text-forest;
+  }
+  .md-body p {
+    @apply text-ink;
+  }
+  .md-body strong {
+    @apply font-semibold text-forest;
+  }
+  .md-body a {
+    @apply border-b border-maple/40 text-maple transition-colors hover:border-maple;
+  }
+  .md-body ul,
+  .md-body ol {
+    @apply space-y-2 pl-6;
+  }
+  .md-body ul {
+    @apply list-none;
+  }
+  .md-body ul > li {
+    @apply relative;
+  }
+  .md-body ul > li::before {
+    content: '';
+    @apply absolute -left-5 top-[0.72em] h-1.5 w-1.5 rounded-full bg-maple/70;
+  }
+  .md-body ol {
+    @apply list-decimal marker:text-maple;
+  }
+  .md-body blockquote {
+    @apply border-l-2 border-maple/60 bg-cream-paper/80 py-3 pl-5 pr-4 text-ink-soft italic;
+  }
+  .md-body pre {
+    @apply overflow-x-auto rounded-md bg-forest-deep p-4 text-[13px] leading-relaxed text-cream;
+  }
+  .md-body code {
+    @apply rounded bg-warm/80 px-1.5 py-0.5 text-[0.88em] text-forest;
+  }
+  .md-body pre code {
+    @apply bg-transparent p-0 text-inherit;
+  }
+  .md-body img {
+    @apply my-6 w-full rounded-lg border border-warm-line;
+  }
+  .md-body table {
+    @apply w-full border-collapse text-sm;
+  }
+  .md-body th {
+    @apply border-b-2 border-forest/25 bg-forest-mist/50 px-4 py-2.5 text-left font-semibold text-forest;
+  }
+  .md-body td {
+    @apply border-b border-warm-line px-4 py-2.5 align-top;
+  }
+  .md-body hr {
+    @apply my-10 border-warm-line;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .animate-delay-100 { animation-delay: 100ms; }
+  .animate-delay-200 { animation-delay: 200ms; }
+  .animate-delay-300 { animation-delay: 300ms; }
+  .animate-delay-400 { animation-delay: 400ms; }
+}

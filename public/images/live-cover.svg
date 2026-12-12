@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="lb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2C4F36"/>
+      <stop offset="1" stop-color="#14291C"/>
+    </linearGradient>
+    <radialGradient id="lg" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#C8553D" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#C8553D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#lb)"/>
+  <rect width="800" height="450" fill="url(#lg)"/>
+  <g transform="translate(400 210) scale(1.35) translate(-100 -100)" opacity="0.28">
+    <path d="M100 10 L114 52 L152 36 L140 74 L182 72 L150 102 L178 138 L132 124 L128 168 L100 140 L72 168 L68 124 L22 138 L50 102 L18 72 L60 74 L48 36 L86 52 Z" fill="#F7F3EA" stroke="#F7F3EA" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+  <circle cx="400" cy="215" r="58" fill="#F7F3EA" fill-opacity="0.92"/>
+  <path d="M382 182 L382 248 L440 215 Z" fill="#B23A2E"/>
+  <text x="400" y="330" text-anchor="middle" font-family="Georgia, serif" font-size="24" fill="#F7F3EA" letter-spacing="8" fill-opacity="0.85">LIVE · 直播间</text>
+</svg>

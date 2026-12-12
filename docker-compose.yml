@@ -1,0 +1,63 @@
+# 枫友圈生产部署：Web + PostgreSQL + 自动备份
+# 使用前请：
+#   1) cp .env.example .env 并填写 SESSION_SECRET、SITE_URL、数据库密码
+#   2) 将 prisma/schema.prisma 的 provider 改为 "postgresql"
+#   3) docker compose up -d --build
+#   4) 首次启动后执行初始化：docker compose exec web npx prisma db push && docker compose exec web node prisma/seed.mjs（或在 CI 中跑 tsx prisma/seed.ts）
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fengyouquan
+      POSTGRES_USER: fengyouquan
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-strong-password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backups:/backups
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U fengyouquan']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://fengyouquan:${POSTGRES_PASSWORD:-change-me-strong-password}@db:5432/fengyouquan?schema=public
+      SESSION_SECRET: ${SESSION_SECRET:-change-me}
+      NEXT_PUBLIC_SITE_URL: ${SITE_URL:-http://localhost:3000}
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
+    volumes:
+      - uploads:/app/public/uploads
+    ports:
+      - '3000:3000'
+
+  # 每日凌晨 3 点数据库备份（保留 14 天）
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:-change-me-strong-password}
+    volumes:
+      - ./backups:/backups
+    entrypoint: >
+      sh -c 'while true; do
+        ts=$$(date +%Y%m%d_%H%M%S);
+        pg_dump -h db -U fengyouquan fengyouquan | gzip > /backups/fengyouquan_$$ts.sql.gz;
+        find /backups -name "fengyouquan_*.sql.gz" -mtime +14 -delete;
+        sleep 86400;
+      done'
+
+volumes:
+  pgdata:
+  uploads:

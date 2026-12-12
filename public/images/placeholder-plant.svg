@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#EDE7DB"/>
+      <stop offset="0.55" stop-color="#E3EBE1"/>
+      <stop offset="1" stop-color="#D8CFBE"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.72" cy="0.22" r="0.7">
+      <stop offset="0" stop-color="#F7F3EA" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#F7F3EA" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#glow)"/>
+  <g transform="translate(400 320) scale(1.5) translate(-100 -100)" opacity="0.5">
+    <path d="M100 10 L114 52 L152 36 L140 74 L182 72 L150 102 L178 138 L132 124 L128 168 L100 140 L72 168 L68 124 L22 138 L50 102 L18 72 L60 74 L48 36 L86 52 Z"
+      fill="#3E6B4A" fill-opacity="0.55" stroke="#1F3D2B" stroke-opacity="0.35" stroke-width="3" stroke-linejoin="round"/>
+    <line x1="100" y1="140" x2="100" y2="205" stroke="#1F3D2B" stroke-opacity="0.35" stroke-width="6" stroke-linecap="round"/>
+    <line x1="100" y1="172" x2="132" y2="196" stroke="#1F3D2B" stroke-opacity="0.3" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g fill="none" stroke="#1F3D2B" stroke-opacity="0.18" stroke-width="2">
+    <path d="M-20 520 C 180 470 320 520 460 500 C 600 480 720 510 840 470"/>
+    <path d="M-20 560 C 200 520 360 560 520 540 C 660 522 760 548 840 520"/>
+  </g>
+  <text x="400" y="565" text-anchor="middle" font-family="Georgia, serif" font-size="21" fill="#1F3D2B" fill-opacity="0.42" letter-spacing="6">MAPLE · 枫</text>
+</svg>
